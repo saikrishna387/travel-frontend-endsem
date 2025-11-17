@@ -1,0 +1,45 @@
+# travel-frontend-k8s.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: travel-frontend-deployment
+  labels:
+    app: travel-frontend
+spec:
+  # Maintain 3 running replicas for high availability
+  replicas: 3
+  selector:
+    matchLabels:
+      app: travel-frontend
+  template:
+    metadata:
+      labels:
+        app: travel-frontend
+    spec:
+      containers:
+      - name: travel-frontend-container
+        # Use the image you just pushed
+        image: saikrishna387/travel-frontend:latest
+        ports:
+        - containerPort: 80 
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: travel-frontend-service
+  labels:
+    app: travel-frontend
+spec:
+  # Type: LoadBalancer exposes the app externally (requires cloud provider or specialized local setup)
+  type: LoadBalancer 
+  selector:
+    app: travel-frontend
+  ports:
+    - port: 80 
+      targetPort: 80
+      protocol: TCP
